@@ -1,6 +1,6 @@
 ---
 name: spintax-syntax
-description: "Write and debug spintax templates — {a|b} enumerations, [a|b|c] permutations, %variables%, #set/#def, {?VAR?then|else} conditionals and {plural n: form|form} agreement. Use when authoring, reviewing or fixing a spintax template, or when a template renders ungrammatical or unvarying output."
+description: "Write and debug spintax templates — {a|b} enumerations, [a|b|c] permutations, %variables%, #set/#def, {?VAR?then|else} conditionals, {plural n: form|form} agreement and /! … !/ verbatim spans. Use when authoring, reviewing or fixing a spintax template, when a template renders ungrammatical or unvarying output, or when a Markdown link, merge tag or other literal text loses its brackets in the output."
 ---
 
 # Spintax syntax
@@ -21,10 +21,12 @@ Markdown at the same URL with `.md` appended.
 | `#include "name"` | Pull in another template by name. |
 | `{?VAR?then\|else}` | Conditional. Also `{?VAR?then}` (no else) and `{?!VAR?then\|else}` (inverted). |
 | `{plural %n%: form\|form\|form}` | Grammatical number agreement for the render locale. |
-| `/# … #/` | Comment — stripped before anything else runs. |
+| `/# … #/` | Comment — stripped before anything else runs. Comments and spans are scanned together, and whichever opener comes first wins: a comment removes a `/! … !/` inside it, a span keeps a `/# … #/`. |
+| `/! … !/` | Verbatim span — emitted exactly as written: nothing inside is syntax, and the post-process does not touch it. |
 
 Everything nests: an enum option can contain a permutation, a permutation element can
-contain an enum, a `#set` body can contain either.
+contain an enum, a `#set` body can contain either. A verbatim span can sit inside any of them,
+but what it holds is text only, and spans do not nest.
 
 Full reference: <https://spintax.net/docs/syntax.md> ·
 Nesting depth and variant maths: <https://spintax.net/docs/nested-spintax.md>
@@ -52,6 +54,27 @@ Details: <https://spintax.net/docs/plural-spintax.md>
 whitespace-only are falsy. `"0"` and `"false"` are **truthy** — they are non-empty strings.
 There is no `{?VAR??else}` form; write `{?!VAR?else}`.
 Details: <https://spintax.net/docs/conditional-spintax.md>
+
+**Brackets that are not spintax are eaten, and nothing warns you.** A balanced `{…}` or `[…]` is
+always syntax, and `\[` is no escape. `See [Docs](https://spintax.net)` renders
+`See Docs(https://spintax.net)`, `Hi {{ first_name }}` renders `Hi first_name`, and `validate()`
+reports neither. Wrap such text in a verbatim span: `/![Docs](https://spintax.net)!/`,
+`/!{{ first_name }}!/`. The span has four limits:
+- the first `!/` closes it, and there is no escape, so content that itself contains `!/` cannot
+  be held in one span;
+- inside it, `%var%` is not substituted, so span only the fixed fragment and keep variables
+  outside it;
+- it is read from the template only, so a `/!` that arrives in a runtime variable value is two
+  characters and its inside is still parsed. For such data use `neutralize()`. It shields
+  braces, brackets, `%` and `#`, but not `|`, so keep a neutralized value outside `{…}`/`[…]` or its
+  pipes become separators. It also does not stop the post-process: data that must come out byte
+  for byte also needs `postProcess: false` or a host-side protect/restore step;
+- it needs `@spintax/core` 0.14.0 or later. The other engines add it as they release it, and an
+  engine without it prints the delimiters and parses what is inside. Check the version of the
+  engine that will render the template.
+
+`validate()` warns `verbatim.unclosed` for a `/!` with no `!/`.
+Details: <https://spintax.net/docs/syntax.md>
 
 **A conditional is not a coin flip.** `{a|b}` picks at random; `{?VAR?a|b}` picks from a fact.
 Using an enum where the choice depends on data produces text that contradicts itself.

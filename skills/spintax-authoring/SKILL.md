@@ -40,6 +40,10 @@ Go back through the finished text and replace what can genuinely vary:
 - anything counted → `{plural %n%: …}` — as many forms as the locale takes: two in English, three in
   Russian, six in Arabic (zero|one|two|few|many|other, where the one and two forms carry the number
   in the word itself, so `%n%` goes inside the forms that print it)
+- text that must come out exactly as written → `/! … !/`. This covers a Markdown link, a merge tag
+  such as `{{ name }}`, another tool's macro, or a spintax snippet you want to show. Without the
+  span, its brackets are parsed as syntax and silently lost. Span only the fixed part, because a
+  `%var%` inside a span is printed as is rather than substituted. It needs `@spintax/core` 0.14.0+.
 
 Two habits keep the result clean:
 
@@ -81,7 +85,11 @@ Four traps:
 - **Variable values are markup-capable by default.** The engine re-parses a value that
   contains `{`, `[` or `%`. If host- or user-supplied data must stay literal, pass it
   through the engine's `neutralize()` (exported by `@spintax/core`) before putting it in
-  the context — the render pipeline restores the literal characters in the output.
+  the context — the render pipeline restores the literal characters in the output. It does
+  not shield `|`, so keep such a value outside `{…}`/`[…]`. It does not stop the cosmetic
+  post-process either, so data that must survive byte for byte also needs `postProcess: false`
+  or a host-side protect/restore step. Wrapping a runtime value in `/! … !/` does not work:
+  spans are read from the template and its `#set`/`#def` values, never from the render context.
 
 Guide: <https://spintax.net/docs/variables.md>
 
