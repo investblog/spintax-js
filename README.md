@@ -59,8 +59,9 @@ land here unless the engines it binds already satisfy it.
 
 ### Agent skills
 
-Three [Agent Skills](https://agentskills.io) teach an agent to write spintax, debug the syntax and wire an
-engine into an application. They install into Claude Code, Codex, Cursor and the other agents the
+[Agent Skills](https://agentskills.io) teach an agent to write spintax, debug the syntax and wire an
+engine into an application, plus `human-smell`, a check for AI tells in forum and social posts. They
+install into Claude Code, Codex, Cursor and the other agents the
 [`skills`](https://github.com/vercel-labs/skills) command supports:
 
 ```sh

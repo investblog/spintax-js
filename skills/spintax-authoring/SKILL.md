@@ -22,6 +22,13 @@ address ends, so a sentence glued on — a permutation opened straight after the
 way — is printed as part of the address. Keep the domain ending in lower case, too: `.com`, not
 `.Com`.
 
+Clean the draft before you open it up. A template multiplies every phrase in it, so one
+machine-sounding line ("in today's fast-paced world", "not just X, but Y", "discover new horizons")
+ships in every variant on every page. Cut template openers and closers and "not X, but Y" pivots,
+check every number in the draft, and keep only claims you can stand behind. Then open it up. The
+`human-smell` skill lists more of these tells; its rules on dashes, length and format are for
+forum and social posts, not for page copy.
+
 ## 2. Open it up, one decision at a time
 
 Go back through the finished text and replace what can genuinely vary:
