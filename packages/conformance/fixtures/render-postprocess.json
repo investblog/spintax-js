@@ -707,7 +707,7 @@
   },
   {
     "id": "postprocess/titlecase-letter-after-block-tag-is-kept",
-    "note": "PHP writes the capitalizer after a block tag caseless (/ui), but PCRE2 does not fold a Unicode property: its \\p{Ll} stays lower case only, so the titlecase digraph U+01C5 after <p> is left as it is. A JavaScript \\p{Ll} under i takes every cased letter and made it U+01C4.",
+    "note": "PHP writes the capitalizer after a block tag caseless (/ui) for the tag name; the letter must stay lower case only, so the titlecase digraph U+01C5 after <p> is left as it is. PCRE2 before 10.45 did not fold a Unicode property under /i; from 10.45 a caseless \\p{Ll} takes every cased letter, so the PHP engines pin it as (?-i:\\p{Ll}) (spintax/core 0.14.1). A JavaScript \\p{Ll} under i takes every cased letter too and made it U+01C4.",
     "kind": "deterministic",
     "op": "render",
     "template": "<p>\u01c5ivot</p>",

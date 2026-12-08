@@ -301,9 +301,10 @@ function indexLeads(text: string): LeadIndex {
 }
 
 /**
- * The letter every capitalizer upper-cases. PHP writes the block-tag pass `/ui`, but PCRE2 does not fold a Unicode
- * property, so its `\p{Ll}` is still lower case only; JavaScript's `\p{Ll}` under `i` takes every cased letter, and
- * reading it that way here turned a titlecase `ǅ` after `<p>` into `Ǆ` where PHP keeps it. Only the tag name is caseless.
+ * The letter every capitalizer upper-cases: lower case only, also after a block tag. PHP writes that pass `/ui` for the
+ * tag name and pins the letter with `(?-i:\p{Ll})` (spintax/core 0.14.1): from PCRE2 10.45 a caseless `\p{Ll}` takes
+ * every cased letter, as JavaScript's `\p{Ll}` under `i` does, and either reading turns a titlecase `ǅ` after `<p>` into
+ * `Ǆ`. Only the tag name is caseless.
  */
 const LOWER_RE = /^\p{Ll}/u;
 const BLOCK_TAG_NAME_RE = /<\/?(?:p|h[1-6]|li|blockquote|div|td|th)/iuy;

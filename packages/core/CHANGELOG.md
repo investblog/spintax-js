@@ -218,7 +218,8 @@ differential red (363 to 25 905 inputs) and fail at least one fixture. Cost unch
 ### Fixed
 
 - **A titlecase letter after a block tag stays as PHP leaves it.** The plugin writes that capitalizer
-  `/ui`, and PCRE2 does not fold a Unicode property, so its `\p{Ll}` stays lower case only. This engine
+  `/ui`, and PCRE2 before 10.45 does not fold a Unicode property, so its `\p{Ll}` stays lower case only
+  (from 10.45 it does; the PHP engines pin `(?-i:\p{Ll})` since spintax/core 0.14.1). This engine
   read `\p{Ll}` under JavaScript's `i`, which takes every cased letter, and `<p>ǅivot</p>` became
   `<p>Ǆivot</p>`. Found by the post-process differential once its alphabet held a titlecase digraph; as
   old as the capitalizer.
