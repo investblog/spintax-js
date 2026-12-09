@@ -3,6 +3,24 @@
 All notable changes to `@spintax/core` are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Fixed
+
+- **`St.` right after U+0345 is an abbreviation again.** U+0345 (combining ypogegrammeni, the Greek
+  iota subscript) is a mark, not a letter, but the single-abbreviation lookbehind runs under `/iu`,
+  where JavaScript folds it to U+03B9 — so `[\p{L}\p{N}]` took it for a letter, the abbreviation lost
+  its shield and the next word was capitalized: `a<U+0345>St. louis` rendered `…St. Louis`. PCRE2 never
+  folds a property class, so both PHP engines shield it on every version (measured on PCRE2 10.40,
+  10.44 and 10.46). The lookbehind now excludes U+0345 — the only code point the fold adds to that
+  class, enumerated over all of Unicode on Node 24. `spintax-py` and `Spintax.Core` already agreed with
+  PHP; `spintax-win` followed the reference and moves with it.
+
+### Corpus
+
+491 cases (+2): `postprocess/abbrev-after-iota-subscript` and its control
+`postprocess/abbrev-glued-to-a-letter-is-not-shielded`. Both pass in both PHP engines unchanged.
+
 ## 0.14.0 — 2026-10-19
 
 **Breaking (syntax surface): a verbatim span, `/! … !/` (#92).** A minor on 0.x, as every syntax change

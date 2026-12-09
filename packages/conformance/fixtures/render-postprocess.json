@@ -233,6 +233,28 @@
     }
   },
   {
+    "id": "postprocess/abbrev-after-iota-subscript",
+    "note": "U+0345 (combining ypogegrammeni) is a mark, not a letter, so 'St.' right after it is still a whitelisted abbreviation and 'louis' stays lowercase. PHP's (?<![\\p{L}\\p{N}]) never folds it; JavaScript's under /iu folded it to U+03B9 and capitalized 'Louis' until 0.14.1.",
+    "kind": "deterministic",
+    "op": "render",
+    "template": "see a\u0345St. louis now",
+    "postProcess": true,
+    "expect": {
+      "output": "See a\u0345St. louis now"
+    }
+  },
+  {
+    "id": "postprocess/abbrev-glued-to-a-letter-is-not-shielded",
+    "note": "Control for postprocess/abbrev-after-iota-subscript: 'St.' glued to a letter is not an abbreviation, so the dot ends the sentence and 'Louis' is capitalized.",
+    "kind": "deterministic",
+    "op": "render",
+    "template": "see aSt. louis now",
+    "postProcess": true,
+    "expect": {
+      "output": "See aSt. Louis now"
+    }
+  },
+  {
     "id": "postprocess/abbrev-multidot",
     "note": "Multi-dot abbreviation 'e.g.' (2+ dotted groups) is shielded by step 5a. Its \\b is PHP's under /u — PCRE2_UCP, a letter of any script is a word character — so a Cyrillic 'т.д.' is shielded the same way (postprocess/ru-multidot-abbreviation). This note used to say the opposite, and every tree-walk engine mangled 'т.д.' on the strength of it.",
     "kind": "deterministic",

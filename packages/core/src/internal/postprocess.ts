@@ -111,7 +111,14 @@ const DOMAIN_SCAN_RE = new RegExp(`${AFTER_NON_WORD}(?:(${DOMAIN_PART}${WORD_BOU
 // ASCII — as JS's are. Deliberately not widened with the rest.
 const DECIMAL_RE = /\b\d+\.\d+\b/gu;
 const MULTI_ABBR_RE = new RegExp(`${AFTER_NON_WORD}(?:\\p{L}{1,2}\\.${S}*){2,}`, 'gu');
-const SINGLE_ABBR_RE = new RegExp(`(?<![\\p{L}\\p{N}])(?:${SINGLE_ABBREVS.join('|')})\\.(?=${S}|$|<)`, 'giu');
+// The lookbehind excludes U+0345 (combining ypogegrammeni, a mark): under /iu JavaScript folds it to
+// U+03B9, so `[\p{L}\p{N}]` took it for a letter and `a<U+0345>St.` lost the shield. PCRE2 never folds a
+// property class, so PHP shields it on every version. It is the only code point the fold adds to
+// that class (all of Unicode enumerated on Node 24). Pinned by postprocess/abbrev-after-iota-subscript.
+const SINGLE_ABBR_RE = new RegExp(
+  `(?<!(?!\\u0345)[\\p{L}\\p{N}])(?:${SINGLE_ABBREVS.join('|')})\\.(?=${S}|$|<)`,
+  'giu',
+);
 
 /**
  * `[a-z0-9._%+-]` as the plugin's pattern reads it under `iu`: both cases, and the two non-ASCII letters that
